@@ -1,0 +1,134 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Слогики — читаем по складам</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f3ff;color:#302650;font:700 16px system-ui,sans-serif;--p:#7045d8}button,select{font:inherit;color:inherit;cursor:pointer;background:white;border:0;border-radius:16px;min-height:46px;padding:0 18px;display:inline-flex;align-items:center;justify-content:center;gap:8px;touch-action:manipulation}button:active{transform:translateY(2px)}button:hover{filter:brightness(.97)}svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}header,nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}header{max-width:1070px;margin:auto;padding:24px}strong{font-size:27px;letter-spacing:-1px;display:flex;align-items:center;gap:9px}strong svg{width:42px;height:42px}main{width:min(700px,92%);margin:2vh auto}nav{background:#e8e3f9;padding:5px;border-radius:20px;gap:4px}nav button{flex:1;background:none;color:#675d82}nav .on{background:white;color:var(--p);box-shadow:0 2px 6px #39256715}.row{margin:20px 4px 12px;font-size:15px;color:#62577f}#track{display:flex;gap:5px;flex:1;margin-right:8px}i{height:8px;border-radius:10px;background:#ded8f3;flex:1}i.done{background:#9264ed}
+article{border-radius:34px;background:white;box-shadow:0 6px #e3dcf9,0 16px 36px #5332b010;position:relative;text-align:center;padding:18px 10px 24px;touch-action:pan-y}#scene{height:clamp(170px,33vh,325px);position:relative;display:grid;place-items:center}#scene svg{position:absolute;height:100%;width:100%;stroke:none}#animal{z-index:1;font-size:clamp(105px,21vh,210px);line-height:1}#tiles,#options{display:flex;justify-content:center;gap:clamp(5px,1vw,12px);margin:12px auto}#tiles button,#options button{font:bold min(12vw,9vh,76px) Arial;padding:0 .22em;min-width:1.28em;height:1.35em;border-radius:.28em;color:#6042c2;background:#eee8ff;box-shadow:0 4px #d7cbff}#tiles button:nth-child(even),#options button{color:#08796d;background:#dcf8ed;box-shadow:0 4px #b5ebdc}#tiles button.blank{border:3px dashed #ded9ef;color:transparent;background:white;box-shadow:none}#options button{font-size:min(8vw,44px)}#options{flex-wrap:wrap}#options:empty{display:none}#hear{color:var(--p);margin-top:5px}#shuffle{position:absolute;right:15px;top:15px;background:#f5f3ff;padding:12px;color:#705b9f}footer{margin-top:28px}footer button{height:59px;font-size:18px;border-radius:20px;flex:1;box-shadow:0 4px #ded7f5}#next{background:var(--p);color:white;box-shadow:0 4px #5129af;flex:1.5}p{text-align:center;color:#71688a;font-size:14px;font-weight:500}#audioError{font-size:13px;color:#786894}#msg{color:#08796d}a{color:inherit}details{font-size:14px;color:#776b90;text-align:center;margin:25px auto}summary{cursor:pointer}select{max-width:55%;font-size:15px}#tiles button.hit{background:#ffdf89;color:#633f00}button:disabled{opacity:.42}
+@media(max-width:550px){header{padding:16px 4%}strong{font-size:21px;gap:5px}strong svg{width:33px}select{font-size:13px;padding:0 6px}main{margin-top:4px}nav button{padding:0 5px;font-size:15px}.row{margin-top:15px}article{padding:26px 6px 12px}#scene{height:min(32vh,65vw)}#animal{font-size:min(19vh,40vw)}#shuffle{top:9px;right:9px}footer button{padding:0 12px}#tiles button{font-size:min(12vw,62px)}}
+#scene{width:100%;padding:0;border-radius:22px;background:white}
+#scene:active{transform:none}
+#scene[aria-pressed=false]>*{visibility:hidden}
+#scene[aria-pressed=false]{background:#faf9ff;outline:2px dashed #ded8f3;outline-offset:-5px}
+#scene[aria-pressed=false]:hover{background:#f7f5ff}
+#shuffle{z-index:2}
+
+header{padding:14px 4%;max-width:760px}main{margin:0 auto}
+#catalog{color:var(--p);background:#fff;box-shadow:0 2px #e6dff9}
+dialog{border:none;border-radius:26px;width:min(560px,94%);max-height:88dvh;padding:20px;color:inherit;background:#f8f6ff}dialog::backdrop{background:#22144b66}
+dialog h2,dialog h3{margin:8px 0}dialog h3{font-size:15px;margin-top:22px}
+#groups,#topics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#topics{grid-template-columns:1fr 1fr}
+dialog button{padding:10px;font-size:15px;box-shadow:0 2px #e6dff9}
+#groups button{flex-direction:column;gap:3px;font-size:26px}small{font-size:12px;font-weight:600;opacity:.8}
+dialog .chosen{background:var(--p);color:white}
+#groups button,#topics button{min-width:0}
+#focusBar{display:flex;align-items:center;gap:8px;margin:12px 0 0;overflow:auto;scrollbar-width:none}
+#focusBar button{background:transparent;min-width:48px;min-height:40px;padding:0 12px;color:#655786;font-size:17px}
+#focusBar .chosen{background:#7045d8;color:white}
+#focusBar #activeGroup{align-items:center;padding:0 15px;height:40px;border-radius:16px;display:flex;background:#ffeaac;color:#5a4105;flex-shrink:0;gap:5px}
+#tiles button.focus,#options button.focus{background:#ffedb9;color:#654319;box-shadow:0 4px #f4cf77}
+#tiles button.hit{background:#ffd264}
+#scene:disabled{opacity:1;cursor:default;filter:none}
+#scene{height:clamp(140px,28vh,285px)}#animal{font-size:min(18vh,39vw,188px)}
+.row{margin:10px 0}#track{min-width:0;gap:3px}#count{white-space:nowrap}
+#practice{display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;color:#62577f;margin-top:12px}#practice input{width:18px;height:18px;accent-color:var(--p)}
+[hidden]{display:none!important}#topics button{font-size:14px}
+@media(max-width:500px){#scene{height:min(25svh,51vw)}header{padding:10px 4%}article{padding:18px 6px 10px}#catalog{font-size:14px;padding:0 10px}footer{margin-top:19px}footer button{height:50px}#focusBar{gap:4px}#focusBar button{min-width:43px}#tiles{margin:9px auto}#hint{margin:10px 0}}
+</style>
+<header><strong><svg viewBox="0 0 42 42"><rect width="42" height="42" rx="14" fill="#7447df" stroke="none"/><path d="M8 12q7-2 13 3 6-5 13-3v18q-6-2-13 2-7-4-13-2Z" fill="white" stroke="none"/><path d="M21 15v17" stroke="#7447df"/></svg>Слогики</strong><button id="catalog">☷ Каталог</button></header>
+<dialog id="picker"><div class="row"><h2>Каталог</h2><button id="close" aria-label="Закрыть">✕</button></div>
+<h3>Один склад в разных словах</h3><div id="groups"></div>
+<h3>По темам</h3><div id="topics"></div>
+<p>Начните с нескольких знакомых слов. Повторите выделенный склад вместе, затем найдите его в другом слове. Когда станет легко, отключите подсветку.</p></dialog>
+<main><nav><button id="read"><svg viewBox="0 0 24 24"><path d="M2 5Q7 3 12 6Q17 3 22 5V20Q17 18 12 21Q7 18 2 20ZM12 6V21"/></svg>Читаем</button><button id="build"><svg viewBox="0 0 24 24"><path d="M3 4H9C7 -1 16 -1 14 4H20V10C25 8 25 17 20 15V21H14C16 16 7 16 9 21H3V15C8 17 8 8 3 10Z"/></svg>Собираем</button></nav>
+<div id="focusBar"></div><div class="row"><div id="track"></div><span id="count"></span></div>
+<article id="card">
+<button id="scene" aria-label="Показать картинку" aria-pressed="false"><svg viewBox="0 0 420 300" aria-hidden="true">
+<path fill="#fff3d4" d="M74 197C36 98 133 18 202 33S318 25 344 118S336 269 211 269Q92 280 74 197"/>
+<g fill="#ffc346"><path id="star" d="M57 67q3 19 18 20-16 3-18 20-4-17-19-20 17-3 19-20"/><use href="#star" x="292" y="115"/></g><circle cx="92" cy="214" r="7" fill="#fa9a91"/><circle cx="330" cy="65" r="8" fill="#bba0fa"/><path d="M355 106l13-10m-9 24 19-2M55 170l-14-6" stroke="#65c6b6" stroke-width="7"/>
+<ellipse cx="212" cy="261" rx="117" ry="12" fill="#f3d9a1"/>
+<g id="cat" fill="#ff9936">
+<path d="M248 242Q333 268 306 182" fill="none" stroke="#f68827" stroke-width="31"/><path d="M309 192l-4-15" stroke="#fff9ee" stroke-width="31"/>
+<path d="M169 144Q84 267 180 260H248Q308 260 247 148"/>
+<ellipse cx="209" cy="218" rx="43" ry="45" fill="#fffaf0"/>
+<path d="M117 103Q110 4 136 18L181 46Q211 38 239 46L288 17Q311 6 302 107C329 232 84 232 117 103"/>
+<path fill="#ffb5a3" d="M131 83L129 33 166 57ZM253 56L291 33 287 83Z"/>
+<path fill="#df681e" d="M184 46q10 44 14-3l19-1q6 53 16 3l-9-2q-15 58-19 0ZM115 115l29 10-28 4 M302 115l-29 10 29 5"/>
+<g fill="#fff9ed"><ellipse cx="207" cy="150" rx="47" ry="32"/><ellipse cx="176" cy="251" rx="26" ry="15"/><ellipse cx="242" cy="251" rx="26" ry="15"/></g>
+<g fill="#402b3c"><ellipse cx="166" cy="110" rx="10" ry="14"/><ellipse cx="251" cy="110" rx="10" ry="14"/><path d="M197 128Q206 123 218 128Q209 148 197 128"/></g>
+<g fill="white"><circle cx="163" cy="105" r="4"/><circle cx="248" cy="105" r="4"/></g>
+<path stroke="#502e38" stroke-width="4" fill="none" d="M208 136q-7 18-21 7m21-7q7 18 21 7M149 140l-44-4m44 14-40 9m158-19 43-5m-43 15 40 9"/>
+<path d="M160 184Q207 200 256 184" stroke="#42b6a4" stroke-width="12"/><circle cx="207" cy="197" r="11" fill="#ffd04d"/>
+</g></svg><span id="animal" aria-hidden="true"></span></button>
+<button id="shuffle" aria-label="Перемешать карточки"><svg viewBox="0 0 24 24"><path d="M3 6H6C11 6 13 18 18 18H22M19 15L22 18 19 21M3 18H6Q8 18 10 15M14 9Q16 6 18 6H22L19 3M22 6L19 9"/></svg></button>
+<div id="tiles"></div><div id="options"></div><div id="msg" role="status"></div>
+<div id="audioError" role="status"></div><button id="hear"><svg viewBox="0 0 24 24"><path d="M3 9H7L12 4V20L7 15H3ZM16 8Q20 12 16 16M19 4Q26 12 19 20"/></svg>Послушать</button></article>
+<footer><button id="prev"><svg viewBox="0 0 24 24"><path d="M20 12H4L11 5M4 12L11 19"/></svg>Назад</button><button id="next"><span id="label">Дальше</span><svg viewBox="0 0 24 24"><path d="M4 12H20L13 5M20 12L13 19"/></svg></button></footer>
+<label id="practice"><input id="highlight" type="checkbox" checked>Подсвечивать склад</label><p id="hint"></p><details><summary>О карточках</summary><p>Читаем по складам. Например, в слове КОТ один слог и два склада — КО и Т. В режиме «Собираем» выбирай части по порядку.</p><a href="https://www.youtube.com/watch?v=9mz2VfdWUTM">Видео «Лисёнок Бибуша»</a> · <a href="https://bibusha.ru/chtenie-po-slogam">Карточки для печати</a><p>Подборки слов составлены для повторения одного склада. Это адаптация для домашних занятий.</p>
+</details></main>
+<script>
+const $=id=>document.getElementById(id),sets={
+'КО':'🐐КО-ЗА 🐄КО-РО-ВА 🐈КО-Т 🐎КО-НЬ ☕КО-ФЕ 🛞КО-ЛЕ-СО 🐱КО-Ш-КА 🥥КО-КО-С 🔔КО-ЛО-КО-Л 🚢КО-РА-Б-ЛЬ 💍КО-ЛЬ-ЦО 🧺КО-Р-ЗИ-НА 🍬КО-Н-ФЕ-ТА 🥛МО-ЛО-КО 🍎Я-Б-ЛО-КО ☁️О-Б-ЛА-КО',
+'МА':'👩‍👧МА-МА 🌺МА-К 🚗МА-ШИ-НА 🍓МА-ЛИ-НА 🧈МА-С-ЛО 🎭МА-С-КА 🦣МА-МО-Н-Т 🏘️ДО-МА ❄️ЗИ-МА 📜БУ-МА-ГА',
+'ПА':'👨‍👦ПА-ПА 🐾ЛА-ПА 🐼ПА-Н-ДА 🕷️ПА-У-К 🎪ПА-ЛА-Т-КА 🚂ПА-РО-ВО-З 💡ЛА-М-ПА 👒Ш-ЛЯ-ПА',
+'БА':'👵БА-БУ-Ш-КА 🍌БА-НА-Н 🐏БА-РА-Н 🦋БА-БО-Ч-КА 🥁БА-РА-БА-Н 🪗БА-Я-Н 🎀БА-Н-Т 🐟РЫ-БА',
+'КА':'🥣КА-ША 🗺️КА-Р-ТА 🥬КА-ПУ-С-ТА 🍬КА-РА-МЕ-ЛЬ 🪨КА-МЕ-НЬ ✏️КА-РА-Н-ДА-Ш 🦆У-Т-КА 🐕СО-БА-КА 🐿️БЕ-Л-КА 🐱КО-Ш-КА',
+'ЛА':'🦙ЛА-МА 🐾ЛА-ПА 💡ЛА-М-ПА 🛶ЛА-ДЬ-Я 🤲ЛА-ДО-НИ 🐝П-ЧЕ-ЛА 🦈А-КУ-ЛА 🪚ПИ-ЛА',
+'РА':'🦞РА-К 🌈РА-ДУ-ГА 🚀РА-КЕ-ТА 🐚РА-КУ-Ш-КА 📻РА-ДИ-О 🏔️ГО-РА 🦓ЗЕ-Б-РА 🎸ГИ-ТА-РА',
+'СО':'🦉СО-ВА 🐕СО-БА-КА 🧃СО-К 🧂СО-ЛЬ ☀️СО-Л-Н-ЦЕ 🌲СО-С-НА 🛞КО-ЛЕ-СО 🥩МЯ-СО',
+'ЛО':'🐴ЛО-ША-ДЬ 🫎ЛО-СЬ 🥄ЛО-Ж-КА ⛵ЛО-Д-КА 🥛МО-ЛО-КО 🍏Я-Б-ЛО-КО 🧈МА-С-ЛО 🪑К-РЕ-С-ЛО',
+'МО':'🌊МО-РЕ 🥛МО-ЛО-КО 🌉МО-С-Т 🪙МО-НЕ-ТА 🍦МО-РО-ЖЕ-НО-Е 🔨МО-ЛО-ТО-К 🍋ЛИ-МО-Н ✈️СА-МО-ЛЁ-Т',
+'КУ':'🐔КУ-РИ-ЦА 🧊КУ-Б 🎎КУ-К-ЛА 🌽КУ-КУ-РУ-ЗА 🧑‍🍳КУ-Х-НЯ 🧥КУ-Р-Т-КА 🦈А-КУ-ЛА 🐚РА-КУ-Ш-КА',
+'РУ':'✋РУ-КА 🖊️РУ-Ч-КА 👕РУ-БА-Ш-КА 🧤РУ-КА-ВИ-ЦА 🛞РУ-ЛЬ 🍐Г-РУ-ША 🦘КЕ-Н-ГУ-РУ 🌽КУ-КУ-РУ-ЗА',
+
+'Домашние животные':'🐈КО-Т 🐐КО-ЗА 🐕СО-БА-КА 🐄КО-РО-ВА 🐎ЛО-ША-ДЬ 🐏БА-РА-Н 🐇К-РО-ЛИ-К 🐖С-ВИ-НЬ-Я 🐑О-В-ЦА 🫏О-СЁ-Л',
+'Дикие животные':'🦊ЛИ-СА 🐺ВО-Л-К 🐻МЕ-Д-ВЕ-ДЬ 🐇ЗА-Я-Ц 🦔Ё-Ж 🐿️БЕ-Л-КА 🦁ЛЕ-В 🐯ТИ-Г-Р 🐘С-ЛО-Н 🦒ЖИ-РА-Ф 🦓ЗЕ-Б-РА 🦌О-ЛЕ-НЬ',
+'Птицы':'🦉СО-ВА 🕊️ГО-ЛУ-БЬ 🦢ЛЕ-БЕ-ДЬ 🦚ПА-В-ЛИ-Н 🦜ПО-ПУ-ГА-Й 🐦‍⬛ВО-РО-НА 🐦ВО-РО-БЕ-Й 🦅О-РЁ-Л',
+'Домашние птицы':'🐓ПЕ-ТУ-Х 🐔КУ-РИ-ЦА 🦃И-Н-ДЮ-К 🐥ЦЫ-П-ЛЁ-НО-К 🦆У-Т-КА 🪿ГУ-СЬ',
+'Подводный мир':'🐟РЫ-БА 🐋КИ-Т 🦈А-КУ-ЛА 🦀К-РА-Б 🐬ДЕ-ЛЬ-ФИ-Н 🐙О-СЬ-МИ-НО-Г 🪼МЕ-ДУ-ЗА 🦐К-РЕ-ВЕ-Т-КА 🦞РА-К 🐚РА-КУ-Ш-КА'};
+let group=0,pos=0,game=false,deck,parts,k,order;
+const names=Object.keys(sets),short=names.filter(n=>n.length===2);
+try{const saved=JSON.parse(localStorage.slogiki3);if(saved&&names.includes(saved.name)){group=names.indexOf(saved.name);game=saved.game;pos=saved.pos;$('highlight').checked=saved.light}}catch{}
+function reset(){deck=Object.values(sets)[group].split(' ');pos%=deck.length;show()}
+function choose(i){group=i;pos=0;$('picker').close();reset()}
+function button(text,action){let b=document.createElement('button');b.textContent=text;b.onclick=action;return b}
+$('catalog').onclick=()=>{
+ $('groups').replaceChildren();$('topics').replaceChildren();
+ names.forEach((n,i)=>{let b=button(n,()=>choose(i));if(i===group)b.className='chosen';
+ if(short.includes(n)){let m=document.createElement('small');m.textContent=sets[n].split(' ').length+' слов';b.append(m)}
+ $(short.includes(n)?'groups':'topics').append(b)});
+ $('picker').showModal()
+}
+$('close').onclick=()=>$('picker').close()
+function bar(){
+ let n=names[group],el=$('focusBar');el.replaceChildren();$('practice').hidden=!short.includes(n);
+ if(!short.includes(n)){el.textContent=n;return}
+let badge=document.createElement("span");badge.id="activeGroup";badge.textContent=n;el.append(badge);
+ for(let i=1;i<short.length;i++){let idx=(group+i)%short.length;el.append(button(names[idx],()=>choose(idx)))}
+ el.scrollLeft=0
+}
+function save(){try{localStorage.slogiki3=JSON.stringify({name:names[group],pos:sets[names[group]].split(' ').indexOf(deck[pos]),game,light:$('highlight').checked})}catch{}}
+$('highlight').onchange=()=>{save();draw()}
+function stopSound(){window.speechSynthesis?.cancel();$('audioError').textContent=''}
+function reveal(visible){
+ $('scene').setAttribute('aria-pressed',String(visible));
+ $('scene').setAttribute('aria-label',visible?'Скрыть картинку':'Показать картинку');
+}
+$('scene').onclick=()=>reveal($('scene').getAttribute('aria-pressed')!=='true');
+function speakWord(){const t=parts.join("");
+ stopSound();
+let fail=()=>$('audioError').textContent='Для озвучки нужен русский голос на устройстве';if(!window.speechSynthesis)return fail();speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t.toLowerCase());u.lang='ru-RU';u.rate=.8;u.onerror=e=>{if(!['interrupted','canceled'].includes(e.error))fail()};speechSynthesis.speak(u)}
+function mix(a){let old=a.join();for(let j=a.length-1;j;j--){let n=Math.floor(Math.random()*(j+1));[a[n],a[j]]=[a[j],a[n]]}if(old===a.join())a.push(a.shift());return a}
+function show(){stopSound();bar();reveal(game);$('scene').disabled=game;if(game)$('scene').setAttribute('aria-label','Картинка к слову');let [,pic,word]=deck[pos].match(/^([^А-ЯЁ]+)(.+)$/);parts=word.split('-');k=0;order=mix([...parts]);if(new Set(parts).size===1)order.push(parts[0]==='МА'?'МО':'ПО');$('cat').style.display=pic==='🐈'?'':'none';$('animal').textContent=pic==='🐈'?'':pic;
+$('track').innerHTML=deck.map((_,j)=>'<i class="'+(j<=pos?'done':'')+'"></i>').join('');$('count').textContent=(pos+1)+' из '+deck.length;
+$('label').textContent=pos===deck.length-1?'Сначала':'Дальше';
+for(let id of ['read','build']){$(id).classList.toggle('on',game===(id==='build'));$(id).setAttribute('aria-pressed',game===(id==='build'))}
+$('hint').textContent=game?'Посмотри на картинку и собери слово по порядку.':'Нажми на часть слова, чтобы выделить её. Нажми на поле, чтобы увидеть картинку.';
+save();draw()}
+function draw(){for(let id of ['tiles','options','msg'])$(id).replaceChildren();
+parts.forEach((s,j)=>{let b=document.createElement('button');b.textContent=s;if(s===names[group]&&$('highlight').checked)b.className='focus';b.style.fontSize=parts.length>4?'min(8vw,6vh,52px)':parts.length===4?'min(10vw,7.5vh,65px)':'';if(game&&j>=k){b.className='blank';b.setAttribute('aria-label','Пустое место');b.disabled=true}else b.onclick=()=>{b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),600);};$('tiles').append(b)});
+if(!game)return;if(k===parts.length){$('msg').textContent='Верно! '+parts.join('');speakWord();return}
+order.forEach((s,i)=>{let b=document.createElement('button');b.textContent=s;if(s===names[group]&&$('highlight').checked)b.className='focus';b.onclick=()=>{if(parts[k]!==s){$('msg').textContent='Попробуй ещё раз';return}order.splice(i,1);k++;draw()};$('options').append(b)})}
+$('hear').onclick=()=>speakWord();$('read').onclick=()=>{game=false;show()};$('build').onclick=()=>{game=true;show()};$('shuffle').onclick=()=>{mix(deck);pos=0;show()};
+function move(d){pos=(pos+d+deck.length)%deck.length;show()}
+$('next').onclick=()=>move(1);$('prev').onclick=()=>move(-1);document.onkeydown=e=>{if($("picker").open)return;if(e.key==='ArrowRight')move(1);if(e.key==='ArrowLeft')move(-1)};
+let x,swiped=false;$('card').addEventListener('click',e=>{if(swiped&&e.detail){e.stopPropagation();swiped=false}},true);$('card').ontouchstart=e=>{swiped=false;x=e.touches[0].clientX};$('card').ontouchend=e=>{let dx=e.changedTouches[0].clientX-x;if(Math.abs(dx)>60){swiped=true;move(dx<0?1:-1);setTimeout(()=>swiped=false,400)}};reset()
+</script></html>
